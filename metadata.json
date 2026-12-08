@@ -1,0 +1,6 @@
+{
+  "name": "CerdasCBT",
+  "description": "Aplikasi latihan ujian CBT berbasis AI Gemini untuk siswa kelas 1 SD hingga XII SMA/SMK dengan penyimpanan SQLite lokal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

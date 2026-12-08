@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">CerdasCBT</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_profile">Profil</string>
+    <string name="hero_banner_desc">Ilustrasi aplikasi latihan ujian CBT CerdasCBT</string>
+    <string name="action_start_exam">Mulai Ujian Baru</string>
+    <string name="action_save_profile">Simpan Profil Siswa</string>
+    <string name="action_finish_exam">Selesai &amp; Kumpulkan</string>
+    <string name="cbt_doubtful">Ragu-ragu</string>
+    <string name="cbt_question_list">Daftar Soal</string>
+</resources>
