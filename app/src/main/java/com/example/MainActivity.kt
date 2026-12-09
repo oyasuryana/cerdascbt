@@ -48,8 +48,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.compose.ui.platform.LocalContext
 import com.example.data.ai.GeminiExamGenerator
 import com.example.data.ai.configureAppCheck
+import com.example.data.ai.getDebugAppCheckTokenForDiagnostics
 import com.example.data.local.CbtDatabase
 import com.example.data.local.StudentProfileEntity
 import com.example.data.repository.CbtRepository
@@ -338,8 +340,12 @@ private fun MainNavHost(
                             }
                         )
                     ) { backStackEntry ->
+                        val appContext = LocalContext.current.applicationContext
                         val configVm: ExamConfigViewModel = viewModel(
-                            factory = CbtViewModelFactory(repository)
+                            factory = CbtViewModelFactory(
+                                repository = repository,
+                                debugTokenProvider = { getDebugAppCheckTokenForDiagnostics(appContext) }
+                            )
                         )
                         val generationState by configVm.generationState.collectAsStateWithLifecycle()
                         val preSub = backStackEntry.arguments?.getString("subject")

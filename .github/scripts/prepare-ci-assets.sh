@@ -77,3 +77,13 @@ if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
 elif [ ! -f app/google-services.json ]; then
   echo "::warning::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON to GitHub Secrets so Firebase AI Logic works in the built APK."
 fi
+
+# 5. Optional recaptcha_site_key for Release App Check if firebase_applet_config.xml is absent
+if [ -n "${RECAPTCHA_SITE_KEY:-}" ] && [ ! -f app/src/main/res/values/firebase_applet_config.xml ]; then
+  cat > app/src/main/res/values/firebase_applet_config.xml <<EOF
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="recaptcha_site_key" translatable="false">${RECAPTCHA_SITE_KEY}</string>
+</resources>
+EOF
+fi

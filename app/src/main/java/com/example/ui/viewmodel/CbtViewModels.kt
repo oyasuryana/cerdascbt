@@ -109,7 +109,10 @@ sealed interface ExamGenerationUiState {
     data class Error(val message: String) : ExamGenerationUiState
 }
 
-class ExamConfigViewModel(private val repository: CbtRepository) : ViewModel() {
+class ExamConfigViewModel(
+    private val repository: CbtRepository,
+    private val debugTokenProvider: () -> String? = { null }
+) : ViewModel() {
 
     private val _generationState = MutableStateFlow<ExamGenerationUiState>(ExamGenerationUiState.Idle)
     val generationState: StateFlow<ExamGenerationUiState> = _generationState.asStateFlow()
@@ -152,9 +155,18 @@ class ExamConfigViewModel(private val repository: CbtRepository) : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Gemini exam generation failed", e)
-                _generationState.value = ExamGenerationUiState.Error(
-                    e.localizedMessage ?: "Gagal membuat soal dengan Gemini AI. Silakan coba lagi."
-                )
+                val rawMessage = e.localizedMessage ?: "Gagal membuat soal dengan Gemini AI. Silakan coba lagi."
+                val finalMessage = if ("app check" in rawMessage.lowercase()) {
+                    val debugToken = debugTokenProvider()
+                    if (!debugToken.isNullOrBlank()) {
+                        "$rawMessage\n\nDebug Token perangkat ini:\n$debugToken\n\nDaftarkan token di Firebase Console → App Check → Apps → Manage debug tokens, atau install Release APK."
+                    } else {
+                        "$rawMessage\n\nPastikan perangkat memakai Release APK atau daftarkan Debug Token di Firebase Console → App Check."
+                    }
+                } else {
+                    rawMessage
+                }
+                _generationState.value = ExamGenerationUiState.Error(finalMessage)
             }
         }
     }
@@ -320,13 +332,14 @@ class ExamSessionViewModel(
 
 class CbtViewModelFactory(
     private val repository: CbtRepository,
-    private val sessionId: Long? = null
+    private val sessionId: Long? = null,
+    private val debugTokenProvider: () -> String? = { null }
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(MainViewModel::class.java) -> MainViewModel(repository) as T
-            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> ExamConfigViewModel(repository) as T
+            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> ExamConfigViewModel(repository, debugTokenProvider) as T
             modelClass.isAssignableFrom(ExamSessionViewModel::class.java) -> {
                 ExamSessionViewModel(repository, requireNotNull(sessionId)) as T
             }

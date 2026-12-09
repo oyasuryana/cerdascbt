@@ -30,6 +30,7 @@ jobs:
       - name: Prepare CI assets, fonts, and Firebase config
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
         run: bash .github/scripts/prepare-ci-assets.sh
 
       - name: Prepare release signing keystore
