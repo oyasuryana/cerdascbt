@@ -1,8 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/ic_cbt_foreground_1796716108647"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle shadow halo behind badge -->
+    <path
+        android:fillColor="#26000000"
+        android:pathData="M54,30L81,43L54,56L27,43Z" />
+
+    <!-- Stylized Mortarboard Cap Top -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28L80,41L54,54L28,41Z" />
+
+    <!-- Cap Base / Crown -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M38,48.5V60C38,64.5 45.2,68 54,68C62.8,68 70,64.5 70,60V48.5L54,56.5Z" />
+
+    <!-- Tassel Cord -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M74,43.5H77V58.5H74Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M75.5,58.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+
+    <!-- Golden AI Spark Star -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,18L56.8,25.2L64,28L56.8,30.8L54,38L51.2,30.8L44,28L51.2,25.2Z" />
+
+    <!-- Emerald Checkmark Accent on Crown -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M51.5,63.2L46.5,58.2L48.6,56.1L51.5,59L59.4,51.1L61.5,53.2Z" />
+</vector>

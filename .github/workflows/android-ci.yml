@@ -55,6 +55,16 @@ jobs:
             gradle :app:assembleDebug --stacktrace
           fi
 
+      - name: Write Build Summary
+        if: always()
+        run: |
+          echo "### CerdasCBT CI Build Summary" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f app/google-services.json ]; then
+            echo "- Firebase \`app/google-services.json\`: **Configured**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Firebase \`app/google-services.json\`: **Missing** (Add \`GOOGLE_SERVICES_JSON\` in GitHub Secrets)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:

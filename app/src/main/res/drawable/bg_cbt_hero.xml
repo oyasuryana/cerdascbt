@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="200dp"
+    android:viewportWidth="360"
+    android:viewportHeight="200">
+
+    <!-- Deep Royal Indigo Gradient Background -->
+    <path android:pathData="M0,0H360V200H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="360"
+                android:endY="200"
+                android:type="linear">
+                <item android:color="#0F172A" android:offset="0.0" />
+                <item android:color="#1E3A8A" android:offset="0.55" />
+                <item android:color="#2563EB" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft Decorative Geometric Circles -->
+    <path
+        android:fillColor="#1FFFFFFF"
+        android:pathData="M295,42m-68,0a68,68 0,1 1,136 0a68,68 0,1 1,-136 0" />
+    <path
+        android:fillColor="#1438BDF8"
+        android:pathData="M320,165m-52,0a52,52 0,1 1,104 0a52,52 0,1 1,-104 0" />
+
+    <!-- Stylized CBT Exam Tablet Card -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M242,40H334C338.4,40 342,43.6 342,48V154C342,158.4 338.4,162 334,162H242C237.6,162 234,158.4 234,154V48C234,43.6 237.6,40 242,40Z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M246,50H330C332.2,50 334,51.8 334,54V148C334,150.2 332.2,152 330,152H246C243.8,152 242,150.2 242,148V54C242,51.8 243.8,50 246,50Z" />
+
+    <!-- Question Rows inside Tablet -->
+    <path
+        android:fillColor="#DBEAFE"
+        android:pathData="M250,60H326V72H250Z" />
+    <path
+        android:fillColor="#D1FAE5"
+        android:pathData="M250,80H326V98H250Z" />
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M250,104H326V120H250Z" />
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M250,126H326V142H250Z" />
+
+    <!-- Emerald Checkmark Badge -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M259,89m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M258,91.2L255.8,89L256.8,88L258,89.2L261.2,86L262.2,87Z" />
+
+    <!-- Golden AI Spark Star -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M225,36L229.2,46.8L240,51L229.2,55.2L225,66L220.8,55.2L210,51L220.8,46.8Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M342,24L344.2,29.8L350,32L344.2,34.2L342,40L339.8,34.2L334,32L339.8,29.8Z" />
+</vector>

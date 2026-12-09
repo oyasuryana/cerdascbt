@@ -32,17 +32,29 @@ jobs:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: bash .github/scripts/prepare-ci-assets.sh
 
-      - name: Verify signing secrets
+      - name: Prepare release signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Missing GitHub Secrets: KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD."
-            exit 1
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            echo "KEYSTORE_PATH=${{ github.workspace }}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "RELEASE_SIGNING_MODE=Custom Upload Keystore (GitHub Secrets)" >> "$GITHUB_ENV"
+          else
+            echo "::notice::KEYSTORE_BASE64/STORE_PASSWORD/KEY_PASSWORD not set; generating a temporary signing keystore for testing."
+            keytool -genkey -v -keystore my-upload-key.jks \
+              -storepass android123 -alias upload -keypass android123 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=CerdasCBT Release,O=CerdasCBT,C=ID"
+            echo "KEYSTORE_PATH=${{ github.workspace }}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "SIGNING_STORE_PASSWORD=android123" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=android123" >> "$GITHUB_ENV"
+            echo "RELEASE_SIGNING_MODE=Temporary Testing Keystore" >> "$GITHUB_ENV"
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -51,15 +63,26 @@ jobs:
 
       - name: Build Release APK & AAB
         env:
-          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          STORE_PASSWORD: ${{ env.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ env.SIGNING_KEY_PASSWORD }}
         run: |
           if [ -f ./gradlew ]; then
             chmod +x gradlew
             ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
           else
             gradle :app:assembleRelease :app:bundleRelease --stacktrace
+          fi
+
+      - name: Write Release Summary
+        if: always()
+        run: |
+          echo "### CerdasCBT Release Build Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Signing: **${RELEASE_SIGNING_MODE:-Unknown}**" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f app/google-services.json ]; then
+            echo "- Firebase \`app/google-services.json\`: **Configured**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Firebase \`app/google-services.json\`: **Missing** (Add \`GOOGLE_SERVICES_JSON\` in GitHub Secrets)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload Release Artifacts

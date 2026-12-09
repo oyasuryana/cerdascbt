@@ -117,7 +117,7 @@ fun HomeScreen(
                         .height(216.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.img_cbt_hero_1796716109118),
+                        painter = painterResource(id = R.drawable.bg_cbt_hero),
                         contentDescription = stringResource(R.string.hero_banner_desc),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
