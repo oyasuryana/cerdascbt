@@ -111,7 +111,7 @@ sealed interface ExamGenerationUiState {
 
 class ExamConfigViewModel(
     private val repository: CbtRepository,
-    private val debugTokenProvider: () -> String? = { null }
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
 ) : ViewModel() {
 
     private val _generationState = MutableStateFlow<ExamGenerationUiState>(ExamGenerationUiState.Idle)
@@ -157,12 +157,7 @@ class ExamConfigViewModel(
                 Log.e(TAG, "Gemini exam generation failed", e)
                 val rawMessage = e.localizedMessage ?: "Gagal membuat soal dengan Gemini AI. Silakan coba lagi."
                 val finalMessage = if ("app check" in rawMessage.lowercase()) {
-                    val debugToken = debugTokenProvider()
-                    if (!debugToken.isNullOrBlank()) {
-                        "$rawMessage\n\nDebug Token perangkat ini:\n$debugToken\n\nDaftarkan token di Firebase Console → App Check → Apps → Manage debug tokens, atau install Release APK."
-                    } else {
-                        "$rawMessage\n\nPastikan perangkat memakai Release APK atau daftarkan Debug Token di Firebase Console → App Check."
-                    }
+                    appCheckDiagnosticProvider(rawMessage)
                 } else {
                     rawMessage
                 }
@@ -185,7 +180,8 @@ sealed interface TutorUiState {
 
 class ExamSessionViewModel(
     private val repository: CbtRepository,
-    private val sessionId: Long
+    private val sessionId: Long,
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
 ) : ViewModel() {
 
     val sessionData: StateFlow<ExamSessionWithQuestions?> =
@@ -312,10 +308,13 @@ class ExamSessionViewModel(
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Tutor explanation failed", e)
-                _tutorState.value = TutorUiState.Error(
-                    question.id,
-                    e.localizedMessage ?: "Gagal memuat penjelasan AI."
-                )
+                val rawMessage = e.localizedMessage ?: "Gagal memuat penjelasan AI."
+                val finalMessage = if ("app check" in rawMessage.lowercase()) {
+                    appCheckDiagnosticProvider(rawMessage)
+                } else {
+                    rawMessage
+                }
+                _tutorState.value = TutorUiState.Error(question.id, finalMessage)
             }
         }
     }
@@ -333,15 +332,15 @@ class ExamSessionViewModel(
 class CbtViewModelFactory(
     private val repository: CbtRepository,
     private val sessionId: Long? = null,
-    private val debugTokenProvider: () -> String? = { null }
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(MainViewModel::class.java) -> MainViewModel(repository) as T
-            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> ExamConfigViewModel(repository, debugTokenProvider) as T
+            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> ExamConfigViewModel(repository, appCheckDiagnosticProvider) as T
             modelClass.isAssignableFrom(ExamSessionViewModel::class.java) -> {
-                ExamSessionViewModel(repository, requireNotNull(sessionId)) as T
+                ExamSessionViewModel(repository, requireNotNull(sessionId), appCheckDiagnosticProvider) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }

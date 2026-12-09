@@ -31,6 +31,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           RECAPTCHA_SITE_KEY: ${{ secrets.RECAPTCHA_SITE_KEY }}
+          REQUIRE_RELEASE_APP_CHECK: "true"
         run: bash .github/scripts/prepare-ci-assets.sh
 
       - name: Prepare release signing keystore
@@ -84,6 +85,11 @@ jobs:
             echo "- Firebase \`app/google-services.json\`: **Configured**" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "- Firebase \`app/google-services.json\`: **Missing** (Add \`GOOGLE_SERVICES_JSON\` in GitHub Secrets)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if grep -rq 'name="recaptcha_site_key"' app/src/main/res/values 2>/dev/null; then
+            echo "- App Check \`recaptcha_site_key\`: **Configured**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- App Check \`recaptcha_site_key\`: **Missing** (Add \`RECAPTCHA_SITE_KEY\` in GitHub Secrets)" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Upload Release Artifacts

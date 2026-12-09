@@ -50,8 +50,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.compose.ui.platform.LocalContext
 import com.example.data.ai.GeminiExamGenerator
+import com.example.data.ai.buildAppCheckDiagnosticMessage
 import com.example.data.ai.configureAppCheck
-import com.example.data.ai.getDebugAppCheckTokenForDiagnostics
 import com.example.data.local.CbtDatabase
 import com.example.data.local.StudentProfileEntity
 import com.example.data.repository.CbtRepository
@@ -344,7 +344,9 @@ private fun MainNavHost(
                         val configVm: ExamConfigViewModel = viewModel(
                             factory = CbtViewModelFactory(
                                 repository = repository,
-                                debugTokenProvider = { getDebugAppCheckTokenForDiagnostics(appContext) }
+                                appCheckDiagnosticProvider = { raw ->
+                                    buildAppCheckDiagnosticMessage(appContext, raw)
+                                }
                             )
                         )
                         val generationState by configVm.generationState.collectAsStateWithLifecycle()
@@ -408,9 +410,16 @@ private fun MainNavHost(
                         )
                     ) { backStackEntry ->
                         val sessionId = backStackEntry.arguments?.getLong("sessionId") ?: 0L
+                        val appContext = LocalContext.current.applicationContext
                         val sessionVm: ExamSessionViewModel = viewModel(
                             key = "exam_result_$sessionId",
-                            factory = CbtViewModelFactory(repository, sessionId)
+                            factory = CbtViewModelFactory(
+                                repository = repository,
+                                sessionId = sessionId,
+                                appCheckDiagnosticProvider = { raw ->
+                                    buildAppCheckDiagnosticMessage(appContext, raw)
+                                }
+                            )
                         )
                         ExamResultScreen(
                             viewModel = sessionVm,

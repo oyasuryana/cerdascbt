@@ -78,12 +78,32 @@ elif [ ! -f app/google-services.json ]; then
   echo "::warning::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON to GitHub Secrets so Firebase AI Logic works in the built APK."
 fi
 
-# 5. Optional recaptcha_site_key for Release App Check if firebase_applet_config.xml is absent
-if [ -n "${RECAPTCHA_SITE_KEY:-}" ] && [ ! -f app/src/main/res/values/firebase_applet_config.xml ]; then
+# 5. recaptcha_site_key for Release App Check
+trimmed_recaptcha="$(printf '%s' "${RECAPTCHA_SITE_KEY:-}" | tr -d '[:space:]')"
+if [ -n "$trimmed_recaptcha" ]; then
   cat > app/src/main/res/values/firebase_applet_config.xml <<EOF
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
-    <string name="recaptcha_site_key" translatable="false">${RECAPTCHA_SITE_KEY}</string>
+    <string name="recaptcha_site_key" translatable="false">${trimmed_recaptcha}</string>
 </resources>
 EOF
 fi
+
+has_recaptcha_key="false"
+if grep -rq 'name="recaptcha_site_key"' app/src/main/res/values 2>/dev/null; then
+  has_recaptcha_key="true"
+else
+  echo "::warning::recaptcha_site_key is missing. Add RECAPTCHA_SITE_KEY to GitHub Secrets (or commit app/src/main/res/values/firebase_applet_config.xml) so Release APK App Check works."
+fi
+
+if [ "${REQUIRE_RELEASE_APP_CHECK:-false}" = "true" ]; then
+  if [ ! -f app/google-services.json ]; then
+    echo "::error::app/google-services.json is missing. Add GOOGLE_SERVICES_JSON to GitHub Secrets before building a Release APK."
+    exit 1
+  fi
+  if [ "$has_recaptcha_key" != "true" ]; then
+    echo "::error::recaptcha_site_key is missing. Add RECAPTCHA_SITE_KEY to GitHub Secrets (value from app/src/main/res/values/firebase_applet_config.xml) before building a Release APK, otherwise Firebase App Check will reject Gemini AI requests."
+    exit 1
+  fi
+fi
+
