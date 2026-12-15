@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.example.data.ai.GeminiExamGenerator
 import com.example.data.ai.buildAppCheckDiagnosticMessage
 import com.example.data.ai.configureAppCheck
+import com.example.data.ai.verifyAppCheckBeforeAiCall
 import com.example.data.local.CbtDatabase
 import com.example.data.local.StudentProfileEntity
 import com.example.data.repository.CbtRepository
@@ -346,6 +347,9 @@ private fun MainNavHost(
                                 repository = repository,
                                 appCheckDiagnosticProvider = { raw ->
                                     buildAppCheckDiagnosticMessage(appContext, raw)
+                                },
+                                appCheckPreflightCheck = {
+                                    verifyAppCheckBeforeAiCall(appContext)
                                 }
                             )
                         )
@@ -418,6 +422,9 @@ private fun MainNavHost(
                                 sessionId = sessionId,
                                 appCheckDiagnosticProvider = { raw ->
                                     buildAppCheckDiagnosticMessage(appContext, raw)
+                                },
+                                appCheckPreflightCheck = {
+                                    verifyAppCheckBeforeAiCall(appContext)
                                 }
                             )
                         )

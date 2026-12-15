@@ -78,9 +78,22 @@ jobs:
 
       - name: Write Release Summary
         if: always()
+        env:
+          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
+          STORE_PASSWORD: ${{ env.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ env.SIGNING_KEY_PASSWORD }}
         run: |
           echo "### CerdasCBT Release Build Summary" >> "$GITHUB_STEP_SUMMARY"
           echo "- Signing: **${RELEASE_SIGNING_MODE:-Unknown}**" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${KEYSTORE_PATH:-}" ] && [ -f "$KEYSTORE_PATH" ]; then
+            SHA_INFO="$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias upload -storepass "$STORE_PASSWORD" -keypass "$KEY_PASSWORD" 2>/dev/null | grep -E 'SHA1:|SHA256:' | sed 's/^[[:space:]]*//' || true)"
+            if [ -n "$SHA_INFO" ]; then
+              echo "- Signing Certificate Fingerprints:" >> "$GITHUB_STEP_SUMMARY"
+              while IFS= read -r line; do
+                echo "  - \`$line\`" >> "$GITHUB_STEP_SUMMARY"
+              done <<< "$SHA_INFO"
+            fi
+          fi
           if [ -f app/google-services.json ]; then
             echo "- Firebase \`app/google-services.json\`: **Configured**" >> "$GITHUB_STEP_SUMMARY"
           else

@@ -111,7 +111,8 @@ sealed interface ExamGenerationUiState {
 
 class ExamConfigViewModel(
     private val repository: CbtRepository,
-    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it },
+    private val appCheckPreflightCheck: suspend () -> String? = { null }
 ) : ViewModel() {
 
     private val _generationState = MutableStateFlow<ExamGenerationUiState>(ExamGenerationUiState.Idle)
@@ -133,6 +134,11 @@ class ExamConfigViewModel(
                 "Menghubungkan ke Gemini AI..."
             )
             try {
+                val preflightError = appCheckPreflightCheck()
+                if (preflightError != null) {
+                    _generationState.value = ExamGenerationUiState.Error(preflightError)
+                    return@launch
+                }
                 val sessionId = repository.generateAndSaveExam(
                     profile = profile,
                     subject = subject,
@@ -181,7 +187,8 @@ sealed interface TutorUiState {
 class ExamSessionViewModel(
     private val repository: CbtRepository,
     private val sessionId: Long,
-    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it },
+    private val appCheckPreflightCheck: suspend () -> String? = { null }
 ) : ViewModel() {
 
     val sessionData: StateFlow<ExamSessionWithQuestions?> =
@@ -288,6 +295,11 @@ class ExamSessionViewModel(
         viewModelScope.launch {
             _tutorState.value = TutorUiState.Loading(question.id)
             try {
+                val preflightError = appCheckPreflightCheck()
+                if (preflightError != null) {
+                    _tutorState.value = TutorUiState.Error(question.id, preflightError)
+                    return@launch
+                }
                 val gradeLabel = EducationCatalog.formatGrade(
                     EducationLevel.fromName(session.educationLevel),
                     session.grade
@@ -332,15 +344,23 @@ class ExamSessionViewModel(
 class CbtViewModelFactory(
     private val repository: CbtRepository,
     private val sessionId: Long? = null,
-    private val appCheckDiagnosticProvider: suspend (String) -> String = { it }
+    private val appCheckDiagnosticProvider: suspend (String) -> String = { it },
+    private val appCheckPreflightCheck: suspend () -> String? = { null }
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(MainViewModel::class.java) -> MainViewModel(repository) as T
-            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> ExamConfigViewModel(repository, appCheckDiagnosticProvider) as T
+            modelClass.isAssignableFrom(ExamConfigViewModel::class.java) -> {
+                ExamConfigViewModel(repository, appCheckDiagnosticProvider, appCheckPreflightCheck) as T
+            }
             modelClass.isAssignableFrom(ExamSessionViewModel::class.java) -> {
-                ExamSessionViewModel(repository, requireNotNull(sessionId), appCheckDiagnosticProvider) as T
+                ExamSessionViewModel(
+                    repository = repository,
+                    sessionId = requireNotNull(sessionId),
+                    appCheckDiagnosticProvider = appCheckDiagnosticProvider,
+                    appCheckPreflightCheck = appCheckPreflightCheck
+                ) as T
             }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
